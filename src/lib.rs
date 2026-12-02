@@ -14,6 +14,7 @@ use std::{
     hash::Hash,
     io::BufWriter,
     ops,
+    path::PathBuf,
     str::FromStr,
 };
 
@@ -74,14 +75,37 @@ pub fn pad_vec<T: Clone + Copy>(contents: &Vec<Vec<T>>, padding: usize, default:
     r
 }
 
-pub fn prep_io(contents: &mut String, day: u8) -> anyhow::Result<(BufWriter<File>, Vec<&str>)> {
-    *contents = read_to_string(format!("inputs/{:02}.txt", day))?;
+pub fn prep_io(
+    contents: &mut String,
+    day: u8,
+    example: bool,
+) -> anyhow::Result<(BufWriter<File>, Vec<&str>)> {
+    const INPUTS_DIR: &str = "inputs";
+    const OUTPUTS_DIR: &str = "outputs";
+
+    *contents = read_to_string(io_path_with_maybe_examples_subdir(INPUTS_DIR, day, example))?;
     let contents: Vec<&str> = contents.trim().lines().collect();
 
-    let write_file = File::create(format!("outputs/{:02}.txt", day))?;
+    let write_file = File::create(io_path_with_maybe_examples_subdir(
+        OUTPUTS_DIR,
+        day,
+        example,
+    ))?;
     let writer = BufWriter::new(write_file);
 
     Ok((writer, contents))
+}
+
+fn io_path_with_maybe_examples_subdir(dir: &str, day: u8, example: bool) -> PathBuf {
+    const EXAMPLES_SUBDIR: &str = "examples";
+
+    let mut path = PathBuf::from(dir);
+    if example {
+        path.push(EXAMPLES_SUBDIR);
+    }
+    path.push(format!("{:02}.txt", day));
+
+    path
 }
 
 pub fn split_and_parse<T: FromStr>(s: &str, delim: &str) -> anyhow::Result<Vec<T>>
