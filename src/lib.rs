@@ -7,6 +7,7 @@ pub mod matrix;
 pub mod option_min_max;
 pub mod point;
 pub mod trie;
+pub mod vec;
 
 use std::{
     fmt,
