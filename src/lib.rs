@@ -1,6 +1,7 @@
 pub mod binary_search;
 pub mod dijkstra;
 pub mod dir;
+pub mod hash_map;
 pub mod iter;
 pub mod matrix;
 pub mod option_min_max;
@@ -8,17 +9,15 @@ pub mod point;
 pub mod trie;
 
 use std::{
-    collections::HashMap,
     fmt,
     fs::{File, read_to_string},
-    hash::Hash,
     io::BufWriter,
     ops,
     path::PathBuf,
     str::FromStr,
 };
 
-use num_traits::{One, Zero};
+use num_traits::Zero;
 
 #[macro_export]
 macro_rules! printwriteln {
@@ -295,73 +294,4 @@ where
     T: PartialOrd + ops::Sub<Output = T> + Zero,
 {
     if i < T::zero() { T::zero() - i } else { i }
-}
-
-/// Creates a histogram of occurrences of `I::Item`s in `it`, represented as a
-/// `HashMap<I::Item, N>`, where `N` is any numeric type that can be `ops::AddAssign`ed.
-///
-/// ```
-/// use std::collections::HashMap;
-/// use aoclib_rs::histogram;
-///
-/// let v = vec![1, 2, 3, 1, 1, 2, 4, 5, 4, 5, 4, 5, 6, 6];
-/// let h: HashMap<i64, i64> = histogram(v.into_iter());
-/// assert_eq!(
-///     h,
-///     HashMap::from([(1, 3), (2, 2), (3, 1), (4, 3), (5, 3), (6, 2)])
-/// );
-/// ```
-pub fn histogram<I, N>(it: I) -> HashMap<I::Item, N>
-where
-    I: Iterator,
-    I::Item: Eq + Hash,
-    N: ops::AddAssign<N> + One,
-{
-    let mut hm: HashMap<I::Item, N> = HashMap::new();
-    it.for_each(|n| {
-        hm.entry(n)
-            .and_modify(|e| *e += N::one())
-            .or_insert(N::one());
-    });
-    hm
-}
-
-/// Converts a `HashMap<K, V>` into a `Vec<(K, V)>` sorted by `V`.
-///
-/// ```
-/// use std::collections::HashMap;
-/// use aoclib_rs::sort_map_by_val;
-///
-/// let m = HashMap::from([(1, 2), (3, 4), (8, 1), (9, 3)]);
-/// assert_eq!(sort_map_by_val(m), vec![(8, 1), (1, 2), (9, 3), (3, 4)]);
-/// ```
-pub fn sort_map_by_val<K, V>(m: HashMap<K, V>) -> Vec<(K, V)>
-where
-    V: Clone + Ord,
-{
-    let mut v: Vec<(K, V)> = m.into_iter().collect();
-    v.sort_by_key(|a| a.1.clone());
-    v
-}
-
-/// Creates a histogram of occurrences of `I::Item`s in `it`, represented as a
-/// `Vec<(I::Item, N)>`, where `N` is any cloneable numeric type that can be `ops::AddAssign`ed.
-///
-/// ```
-/// use std::collections::HashMap;
-/// use aoclib_rs::sorted_histogram;
-///
-/// let v = vec![
-///     1, 2, 3, 1, 5, 1, 2, 4, 5, 1, 4, 5, 4, 1, 5, 6, 5, 6, 4, 6, 5,
-/// ];
-/// let h: Vec<(i64, i64)> = sorted_histogram(v.into_iter());
-/// assert_eq!(h, vec![(3, 1), (2, 2), (6, 3), (4, 4), (1, 5), (5, 6)]);
-/// ```
-pub fn sorted_histogram<I, N>(it: I) -> Vec<(I::Item, N)>
-where
-    I: Iterator,
-    I::Item: Eq + Hash,
-    N: ops::AddAssign<N> + Clone + One + Ord,
-{
-    sort_map_by_val(histogram(it))
 }
