@@ -1,8 +1,8 @@
-use crate::hash_map::sort_by_val;
+use crate::hash_map::{modify_and_maybe_remove_after, sort_by_val};
 
 use std::{collections::HashMap, hash::Hash, ops};
 
-use num_traits::One;
+use num_traits::{One, Zero};
 
 /// Creates a histogram of occurrences of `I::Item`s in `it`, represented as a
 /// `HashMap<I::Item, N>`, where `N` is any numeric type that can be `ops::AddAssign`ed.
@@ -25,11 +25,7 @@ where
     N: ops::AddAssign<N> + One,
 {
     let mut hm: HashMap<I::Item, N> = HashMap::new();
-    it.for_each(|n| {
-        hm.entry(n)
-            .and_modify(|e| *e += N::one())
-            .or_insert(N::one());
-    });
+    it.for_each(|n| increment_from_0(&mut hm, n));
     hm
 }
 
@@ -53,4 +49,200 @@ where
     N: ops::AddAssign<N> + Clone + One + Ord,
 {
     sort_by_val(histogram(it))
+}
+
+/// Increments a value in a histogram. Panics if that value wasn't initialized.
+///
+/// ```
+/// use std::collections::HashMap;
+/// use aoclib_rs::hash_map::histogram::increment;
+///
+/// let mut m = HashMap::from([(1, 2), (3, 4)]);
+/// increment(&mut m, &3);
+/// assert_eq!(m, HashMap::from([(1, 2), (3, 5)]));
+/// ```
+pub fn increment<K, V>(m: &mut HashMap<K, V>, k: &K)
+where
+    K: Eq + Hash,
+    V: ops::AddAssign<V> + One,
+{
+    *(m.get_mut(k).unwrap()) += V::one();
+}
+
+/// Decrements a value in a histogram. Panics if that value wasn't initialized.
+///
+/// ```
+/// use std::collections::HashMap;
+/// use aoclib_rs::hash_map::histogram::decrement;
+///
+/// let mut m = HashMap::from([(1, 2), (3, 4)]);
+/// decrement(&mut m, &3);
+/// assert_eq!(m, HashMap::from([(1, 2), (3, 3)]));
+/// ```
+pub fn decrement<K, V>(m: &mut HashMap<K, V>, k: &K)
+where
+    K: Eq + Hash,
+    V: ops::SubAssign<V> + One,
+{
+    *(m.get_mut(k).unwrap()) -= V::one();
+}
+
+/// Increments a value in a histogram, starting at 0 if it was uninitialized.
+///
+/// ```
+/// use std::collections::HashMap;
+/// use aoclib_rs::hash_map::histogram::increment_from_0;
+///
+/// let mut m = HashMap::from([(1, 2), (3, 4)]);
+///
+/// increment_from_0(&mut m, 1);
+/// assert_eq!(m, HashMap::from([(1, 3), (3, 4)]));
+///
+/// increment_from_0(&mut m, 5);
+/// assert_eq!(m, HashMap::from([(1, 3), (3, 4), (5, 1)]));
+/// ```
+pub fn increment_from_0<K, V>(m: &mut HashMap<K, V>, k: K)
+where
+    K: Eq + Hash,
+    V: ops::AddAssign<V> + One,
+{
+    m.entry(k)
+        .and_modify(|e| *e += V::one())
+        .or_insert(V::one());
+}
+
+/// Decrements a value in a histogram, starting at 0 if it was uninitialized.
+///
+/// ```
+/// use std::collections::HashMap;
+/// use aoclib_rs::hash_map::histogram::decrement_from_0;
+///
+/// let mut m = HashMap::from([(1, 2), (3, 4)]);
+///
+/// decrement_from_0(&mut m, 1);
+/// assert_eq!(m, HashMap::from([(1, 1), (3, 4)]));
+///
+/// decrement_from_0(&mut m, 5);
+/// assert_eq!(m, HashMap::from([(1, 1), (3, 4), (5, -1)]));
+/// ```
+pub fn decrement_from_0<K, V>(m: &mut HashMap<K, V>, k: K)
+where
+    K: Eq + Hash,
+    V: ops::Sub<V, Output = V> + ops::SubAssign<V> + One + Zero,
+{
+    m.entry(k)
+        .and_modify(|e| *e -= V::one())
+        .or_insert(V::zero() - V::one());
+}
+
+/// Increments a value in a histogram, and removes the value if it ever reaches 0.
+///
+/// Returns an error if the value isn't in the histogram.
+///
+/// ```
+/// use std::collections::HashMap;
+/// use aoclib_rs::hash_map::histogram::increment_and_remove_at_0;
+///
+/// let mut m = HashMap::from([(1, -2), (3, 4)]);
+///
+/// increment_and_remove_at_0(&mut m, &1).unwrap();
+/// assert_eq!(m, HashMap::from([(1, -1), (3, 4)]));
+///
+/// increment_and_remove_at_0(&mut m, &1).unwrap();
+/// assert_eq!(m, HashMap::from([(3, 4)]));
+/// ```
+pub fn increment_and_remove_at_0<K, V>(m: &mut HashMap<K, V>, k: &K) -> anyhow::Result<()>
+where
+    K: Clone + Eq + Hash,
+    V: Clone + One + Zero + PartialEq,
+{
+    modify_and_maybe_remove_after(m, k, |_, v| v.clone() + V::one(), |_, v| *v == V::zero())
+}
+
+/// Decrements a value in a histogram, and removes the value if it ever reaches 0.
+///
+/// Returns an error if the value isn't in the histogram.
+///
+/// ```
+/// use std::collections::HashMap;
+/// use aoclib_rs::hash_map::histogram::decrement_and_remove_at_0;
+///
+/// let mut m = HashMap::from([(1, 2), (3, 4)]);
+///
+/// decrement_and_remove_at_0(&mut m, &1).unwrap();
+/// assert_eq!(m, HashMap::from([(1, 1), (3, 4)]));
+///
+/// decrement_and_remove_at_0(&mut m, &1).unwrap();
+/// assert_eq!(m, HashMap::from([(3, 4)]));
+/// ```
+pub fn decrement_and_remove_at_0<K, V>(m: &mut HashMap<K, V>, k: &K) -> anyhow::Result<()>
+where
+    K: Clone + Eq + Hash,
+    V: Clone + One + Zero + PartialEq + ops::Sub<V, Output = V>,
+{
+    modify_and_maybe_remove_after(m, k, |_, v| v.clone() - V::one(), |_, v| *v == V::zero())
+}
+
+/// Combination of `increment_from_0()` and `increment_and_remove_at_0()`. Prefer one of the others
+/// if possible.
+///
+/// ```
+/// use std::collections::HashMap;
+/// use aoclib_rs::hash_map::histogram::increment_from_0_and_remove_at_0;
+///
+/// let mut m = HashMap::from([(1, 2), (3, 4), (-5, -1)]);
+///
+/// increment_from_0_and_remove_at_0(&mut m, 3);
+/// assert_eq!(m, HashMap::from([(1, 2), (3, 5), (-5, -1)]));
+///
+/// increment_from_0_and_remove_at_0(&mut m, 6);
+/// assert_eq!(m, HashMap::from([(1, 2), (3, 5), (-5, -1), (6, 1)]));
+///
+/// increment_from_0_and_remove_at_0(&mut m, -5);
+/// assert_eq!(m, HashMap::from([(1, 2), (3, 5), (6, 1)]));
+/// ```
+pub fn increment_from_0_and_remove_at_0<K, V>(m: &mut HashMap<K, V>, k: K)
+where
+    K: Clone + Eq + Hash,
+    V: ops::AddAssign<V> + PartialEq + One + Zero,
+{
+    m.entry(k.clone())
+        .and_modify(|e| *e += V::one())
+        .or_insert(V::one());
+
+    if *m.get(&k).unwrap() == V::zero() {
+        m.remove(&k);
+    }
+}
+
+/// Combination of `decrement_from_0()` and `decrement_and_remove_at_0()`. Prefer one of the others
+/// if possible.
+///
+/// ```
+/// use std::collections::HashMap;
+/// use aoclib_rs::hash_map::histogram::decrement_from_0_and_remove_at_0;
+///
+/// let mut m = HashMap::from([(1, -2), (3, -4), (-5, 1)]);
+///
+/// decrement_from_0_and_remove_at_0(&mut m, 3);
+/// assert_eq!(m, HashMap::from([(1, -2), (3, -5), (-5, 1)]));
+///
+/// decrement_from_0_and_remove_at_0(&mut m, 6);
+/// assert_eq!(m, HashMap::from([(1, -2), (3, -5), (-5, 1), (6, -1)]));
+///
+/// decrement_from_0_and_remove_at_0(&mut m, -5);
+/// assert_eq!(m, HashMap::from([(1, -2), (3, -5), (6, -1)]));
+/// ```
+pub fn decrement_from_0_and_remove_at_0<K, V>(m: &mut HashMap<K, V>, k: K)
+where
+    K: Clone + Eq + Hash,
+    V: PartialEq + ops::Sub<V, Output = V> + ops::SubAssign<V> + One + Zero,
+{
+    m.entry(k.clone())
+        .and_modify(|e| *e -= V::one())
+        .or_insert(V::zero() - V::one());
+
+    if *m.get(&k).unwrap() == V::zero() {
+        m.remove(&k);
+    }
 }
