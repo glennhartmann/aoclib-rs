@@ -4,6 +4,24 @@ use crate::{option_min_max::OptionMinMax, point::Point2d};
 
 use std::{collections::HashMap, hash::Hash};
 
+/// Converts a `HashMap<K, V>` into a `Vec<(K, V)>` sorted by `K`.
+///
+/// ```
+/// use std::collections::HashMap;
+/// use aoclib_rs::hash_map::sort_by_key;
+///
+/// let m = HashMap::from([(8, 2), (2, 4), (5, 1), (9, 3)]);
+/// assert_eq!(sort_by_key(m), vec![(2, 4), (5, 1), (8, 2), (9, 3)]);
+/// ```
+pub fn sort_by_key<K, V>(m: HashMap<K, V>) -> Vec<(K, V)>
+where
+    K: Clone + Ord,
+{
+    let mut v: Vec<(K, V)> = m.into_iter().collect();
+    v.sort_by_key(|a| a.0.clone());
+    v
+}
+
 /// Converts a `HashMap<K, V>` into a `Vec<(K, V)>` sorted by `V`.
 ///
 /// ```
