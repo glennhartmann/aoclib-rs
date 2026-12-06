@@ -1,13 +1,19 @@
 use std::{
     cmp::{Ordering, Reverse},
-    collections::BinaryHeap,
+    collections::{BinaryHeap, HashMap},
+    hash::Hash,
     ops::Add,
 };
 
-/// An object on which we can run Dijkstra's algorithm to retrieve the multiple shortest paths.
+/// An object on which we can run Dijkstra's algorithm to retrieve the multiple shortest paths. For
+/// example usage, see:
+/// <https://github.com/glennhartmann/aoc24/blob/fa21b5787382765a598381c3a0583258b645dc86/src/days/day_16.rs>,
+/// <https://github.com/glennhartmann/aoc24/blob/fa21b5787382765a598381c3a0583258b645dc86/src/days/day_18.rs>,
+/// <https://github.com/glennhartmann/aoc24/blob/fa21b5787382765a598381c3a0583258b645dc86/src/days/day_20.rs>,
+/// <https://github.com/glennhartmann/aoc26/blob/dc93e23431902ba14d650151d30eacd1b56bf94c/src/days/day_06.rs>.
 pub trait Dijkstrable {
     /// "Point", "node", or "vertex" type.
-    type Point: Copy;
+    type Point: Copy + Eq + Hash;
 
     /// Type for the bounds of the search (useful if searching in a `Vec` or similar rather than a
     /// graph proper). This is only used in the implementation of `neighbours()`, so it can be
@@ -23,6 +29,7 @@ pub trait Dijkstrable {
     /// Returns an iterator to all the neighbours (or "adjacent points") of the provided `Point`.
     /// Implementations can ignore the `Bounds` if it's not relevant.
     fn neighbours(
+        &self,
         _: Self::Point,
         _: Self::Bounds,
     ) -> impl Iterator<Item = (Self::Point, Self::Dist)>;
@@ -41,13 +48,16 @@ pub trait Dijkstrable {
     /// Performs Dijkstra's algorithm. The result is the ending `dist()` value for the starting
     /// point.
     fn dijkstra(&mut self, start: Self::Point, start_dist: Self::Dist, bounds: Self::Bounds) {
+        self.set_dist(start, Some(start_dist));
+
         let mut q = BinaryHeap::new();
         q.push(Reverse(Self::PQE::init(start, start_dist)));
 
         while !q.is_empty() {
             let curr = q.pop().unwrap();
 
-            for n in Self::neighbours(curr.0.point(), bounds) {
+            let mut m = HashMap::new();
+            for n in Self::neighbours(self, curr.0.point(), bounds) {
                 let d = if self.is_impossible(n.0) {
                     None
                 } else {
@@ -56,10 +66,11 @@ pub trait Dijkstrable {
                 if let Some(dval) = d
                     && self.dist(n.0).is_none()
                 {
-                    self.set_dist(n.0, d);
+                    m.insert(n.0, d);
                     q.push(Reverse(Self::PQE::init(n.0, dval)));
                 }
             }
+            m.iter().for_each(|(n, d)| self.set_dist(*n, *d));
         }
     }
 }
