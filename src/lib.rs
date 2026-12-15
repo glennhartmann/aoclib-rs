@@ -1,6 +1,7 @@
 pub mod binary_search;
 pub mod dijkstra;
 pub mod dir;
+pub mod grid;
 pub mod hash_map;
 pub mod iter;
 pub mod matrix;

@@ -7,5 +7,6 @@ edition = "2024"
 char_enum_derive = { path = "char_enum_derive" }
 
 anyhow = "1.0.104"
+derive_more = { version = "2.1.1", features = ["deref", "deref_mut"] }
 num-rational = "0.4.2"
 num-traits = "0.2.19"
