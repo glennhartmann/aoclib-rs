@@ -9,6 +9,8 @@ pub mod point;
 pub mod trie;
 pub mod vec;
 
+pub use char_enum_derive;
+
 use std::{
     fmt,
     fs::{File, read_to_string},
