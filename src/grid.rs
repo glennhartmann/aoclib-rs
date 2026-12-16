@@ -6,43 +6,56 @@ use crate::{
 
 use std::{fmt, iter, ops};
 
+/// Wrapper around a `Vec<Vec<T>>` that implements a few helper functions, and satisfies traits
+/// `Display` and `From<&Vec<&str>>`, which is generally useful for Advent problems.
 #[derive(Clone, Debug, Eq, PartialEq, derive_more::Deref, derive_more::DerefMut)]
 pub struct Grid<T>(pub Vec<Vec<T>>);
 
 #[allow(dead_code)]
 impl<T> Grid<T> {
+    /// The width of the grid.
     pub fn width(&self) -> usize {
         if self.is_empty() { 0 } else { self[0].len() }
     }
 
+    /// The height of the grid.
     pub fn height(&self) -> usize {
         self.len()
     }
 
+    /// Gets the item at `(x, y)`.
     pub fn at(&self, x: usize, y: usize) -> &T {
         &self[y][x]
     }
 
+    /// Gets the item at `p`.
     pub fn at_point(&self, p: &Point2d<usize>) -> &T {
         self.at(p.x(), p.y())
     }
 
+    /// Gets the item at `u`.
     pub fn at_usizes(&self, u: (usize, usize)) -> &T {
         self.at(u.0, u.1)
     }
 
+    /// Gets the mutable item at `(x, y)`.
     pub fn at_mut(&mut self, x: usize, y: usize) -> &mut T {
         &mut self[y][x]
     }
 
+    /// Gets the mutable item at `p`.
     pub fn at_point_mut(&mut self, p: &Point2d<usize>) -> &mut T {
         self.at_mut(p.x(), p.y())
     }
 
+    /// Gets the mutable item at `u`.
     pub fn at_usizes_mut(&mut self, u: (usize, usize)) -> &mut T {
         self.at_mut(u.0, u.1)
     }
 
+    /// Iterates through each item in the grid left-to-right, top-to-bottom, and runs the provided
+    /// function. The function takes in the `x` and `y` coordinates of the item, plus the item
+    /// itself.
     pub fn for_each<F>(&self, f: &mut F)
     where
         Self: Sized,
@@ -53,6 +66,9 @@ impl<T> Grid<T> {
             .for_each(|(y, row)| row.iter().enumerate().for_each(|(x, tile)| f(x, y, tile)));
     }
 
+    /// Iterates through each mutable item in the grid left-to-right, top-to-bottom, and runs the
+    /// provided function. The function takes in the `x` and `y` coordinates of the item, plus the
+    /// item itself.
     pub fn for_each_mut<F>(&mut self, f: &mut F)
     where
         Self: Sized,
@@ -65,6 +81,8 @@ impl<T> Grid<T> {
         });
     }
 
+    /// Like `Iterator::Map()`, but for 2 dimensions. Iterates  left-to-right, top-to-bottom. The
+    /// function takes in the `x` and `y` coordinates of the item, plus the item itself.
     pub fn map<B, F>(&self, f: &mut F) -> Vec<Vec<B>>
     where
         Self: Sized,
@@ -112,6 +130,7 @@ where
     }
 }
 
+/// An `(item, dist)` pair for use in `DijkstrableGrid`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct DijkstrableItem<T, I>
 where
@@ -144,6 +163,10 @@ where
     }
 }
 
+/// Like `Grid`, but it implements the `Dijkstrable` trait. Items are `DijkstrableItem`s instead of
+/// just raw items, so it's less convenient to use if you don't specifically need to run
+/// `dijkstra()`. Very limited customizability, but tends to work for most relevant Advent
+/// problems.
 #[derive(Clone, Debug, Eq, PartialEq, derive_more::Deref, derive_more::DerefMut)]
 pub struct DijkstrableGrid<T, I>
 where
@@ -161,10 +184,13 @@ where
     T: PartialEq,
     I: Ord + Copy + ops::Add<Output = I> + num_traits::One,
 {
+    /// Sets the set of 'impossible' elements. Needs to be called before `dijkstra()`.
     pub fn set_impossibles(&mut self, impossibles: Vec<T>) {
         self.impossibles = Some(impossibles);
     }
 
+    /// Resets the distances in `DijkstrableItem`. Should be called between invocations of
+    /// `dijkstra()`.
     pub fn reset(&mut self) {
         self.for_each_mut(&mut |_, _, item| item.dist = None);
     }
