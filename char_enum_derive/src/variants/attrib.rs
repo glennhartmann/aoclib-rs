@@ -7,12 +7,16 @@ use proc_macro::TokenStream;
 use proc_macro2::Literal;
 use syn::{AttrStyle, Attribute, Variant};
 
+// Not sure how to import this from `lib.rs`.
+/// Simple helper to return an error from the middle of a function.
 macro_rules! error {
     ( $s:expr, $m:expr ) => {
         return Err(error($s, $m))
     };
 }
 
+/// Parses a list of attributes for a single variant and returns the `char` `Literal` associated
+/// with the variant. `parent` is just passed in for errors.
 pub fn attrs(attribs: &Vec<Attribute>, parent: &Variant) -> Result<Literal, TokenStream> {
     let mut char_attrib_literal = None;
     let mut literal_count = 0;
