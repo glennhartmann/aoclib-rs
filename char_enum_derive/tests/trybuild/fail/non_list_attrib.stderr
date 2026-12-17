@@ -1,0 +1,11 @@
+error: Attribute 'char' must be 'list' type (eg. "#[char('a')]")
+ --> tests/trybuild/fail/non_list_attrib.rs:3:7
+  |
+3 |     #[char]
+  |       ^^^^
+
+error[E0601]: `main` function not found in crate `$CRATE`
+ --> tests/trybuild/fail/non_list_attrib.rs:5:2
+  |
+5 | }
+  |  ^ consider adding a `main` function to `$DIR/tests/trybuild/fail/non_list_attrib.rs`

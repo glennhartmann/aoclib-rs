@@ -1,0 +1,11 @@
+error: #[derive(CharEnum)] can only be used on enums.
+ --> tests/trybuild/fail/struct.rs:2:1
+  |
+2 | struct A {}
+  | ^^^^^^
+
+error[E0601]: `main` function not found in crate `$CRATE`
+ --> tests/trybuild/fail/struct.rs:2:12
+  |
+2 | struct A {}
+  |            ^ consider adding a `main` function to `$DIR/tests/trybuild/fail/struct.rs`

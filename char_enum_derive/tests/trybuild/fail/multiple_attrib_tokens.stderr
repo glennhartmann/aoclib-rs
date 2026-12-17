@@ -1,0 +1,11 @@
+error: argument to the 'char' attribute must be a single literal
+ --> tests/trybuild/fail/multiple_attrib_tokens.rs:3:7
+  |
+3 |     #[char('b', 'c')]
+  |       ^^^^
+
+error[E0601]: `main` function not found in crate `$CRATE`
+ --> tests/trybuild/fail/multiple_attrib_tokens.rs:5:2
+  |
+5 | }
+  |  ^ consider adding a `main` function to `$DIR/tests/trybuild/fail/multiple_attrib_tokens.rs`

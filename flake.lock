@@ -47,11 +47,28 @@
         "type": "github"
       }
     },
+    "nixpkgs-expand": {
+      "locked": {
+        "lastModified": 1795265959,
+        "narHash": "sha256-OI2xrndXer8EBdvK1zQw5Iy+QulXz0LDOY8YBzia1Ro=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e1392806f64102b244ef1b33bfa16d251381f2ee",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e1392806f64102b244ef1b33bfa16d251381f2ee",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "flake-compat": "flake-compat",
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-expand": "nixpkgs-expand"
       }
     },
     "systems": {

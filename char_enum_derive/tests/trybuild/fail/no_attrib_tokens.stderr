@@ -1,0 +1,11 @@
+error: expected exactly 1 token in 'char' attribute meta list
+ --> tests/trybuild/fail/no_attrib_tokens.rs:3:7
+  |
+3 |     #[char()]
+  |       ^^^^
+
+error[E0601]: `main` function not found in crate `$CRATE`
+ --> tests/trybuild/fail/no_attrib_tokens.rs:5:2
+  |
+5 | }
+  |  ^ consider adding a `main` function to `$DIR/tests/trybuild/fail/no_attrib_tokens.rs`

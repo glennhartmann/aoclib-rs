@@ -99,3 +99,16 @@ fn impl_char_enum(ast: &DeriveInput) -> Result<TokenStream, TokenStream> {
     };
     Ok(generated.into())
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn test_expand() {
+        macrotest::expand("tests/expand/*.rs");
+    }
+
+    #[test]
+    fn test_trybuild_fail() {
+        trybuild::TestCases::new().compile_fail("tests/trybuild/fail/*.rs");
+    }
+}

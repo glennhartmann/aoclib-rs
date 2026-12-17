@@ -19,6 +19,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+    - name: install cargo expand
+      run: cargo install --locked --version 1.0.127 cargo-expand
     - name: fmt
       run: cargo fmt --all -- --check
     - name: Clippy

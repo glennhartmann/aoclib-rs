@@ -1,0 +1,17 @@
+error: #[derive(CharEnum)] can only be used on enums.
+ --> tests/trybuild/fail/union.rs:2:1
+  |
+2 | union A {}
+  | ^^^^^
+
+error: unions cannot have zero fields
+ --> tests/trybuild/fail/union.rs:2:1
+  |
+2 | union A {}
+  | ^^^^^^^^^^
+
+error[E0601]: `main` function not found in crate `$CRATE`
+ --> tests/trybuild/fail/union.rs:2:11
+  |
+2 | union A {}
+  |           ^ consider adding a `main` function to `$DIR/tests/trybuild/fail/union.rs`
