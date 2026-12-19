@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `src/vec.rs`."><title>vec.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-0c87338a.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="aoclib_rs" data-themes="" data-resource-suffix="" data-rustdoc-version="1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball)" data-channel="1.99.1" data-search-js="search-cf4fc35e.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-417ebf0a.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">aoclib_rs/</div>vec.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-2"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="kw">use crate</span>::{option_min_max::OptionMinMax, point::Point2d};
+<a href=#2 id=2 data-nosnippet>2</a>
+<a href=#3 id=3 data-nosnippet>3</a><span class="doccomment">/// Builds a sparse vector representing the 2D grid in `v`. The predicate `pred` indicates is used
+<a href=#4 id=4 data-nosnippet>4</a>/// to determine if a value should be included in the sparse vector (`true`).
+<a href=#5 id=5 data-nosnippet>5</a>///
+<a href=#6 id=6 data-nosnippet>6</a>/// ```
+<a href=#7 id=7 data-nosnippet>7</a>/// use aoclib_rs::{point::Point2d, vec::build_sparse_2d_grid};
+<a href=#8 id=8 data-nosnippet>8</a>///
+<a href=#9 id=9 data-nosnippet>9</a>/// let v = vec![vec![1, 2, 0], vec![0, 3, 0], vec![3, 4, 5]];
+<a href=#10 id=10 data-nosnippet>10</a>/// let s = build_sparse_2d_grid(&amp;v, |_, v| *v != 0);
+<a href=#11 id=11 data-nosnippet>11</a>/// assert_eq!(
+<a href=#12 id=12 data-nosnippet>12</a>///     s,
+<a href=#13 id=13 data-nosnippet>13</a>///     vec![
+<a href=#14 id=14 data-nosnippet>14</a>///         (Point2d::new(0, 0), 1),
+<a href=#15 id=15 data-nosnippet>15</a>///         (Point2d::new(1, 0), 2),
+<a href=#16 id=16 data-nosnippet>16</a>///         (Point2d::new(1, 1), 3),
+<a href=#17 id=17 data-nosnippet>17</a>///         (Point2d::new(0, 2), 3),
+<a href=#18 id=18 data-nosnippet>18</a>///         (Point2d::new(1, 2), 4),
+<a href=#19 id=19 data-nosnippet>19</a>///         (Point2d::new(2, 2), 5),
+<a href=#20 id=20 data-nosnippet>20</a>///     ]
+<a href=#21 id=21 data-nosnippet>21</a>/// );
+<a href=#22 id=22 data-nosnippet>22</a>/// ```
+<a href=#23 id=23 data-nosnippet>23</a></span><span class="kw">pub fn </span>build_sparse_2d_grid&lt;V, P&gt;(v: <span class="kw-2">&amp;</span>[Vec&lt;V&gt;], <span class="kw-2">mut </span>pred: P) -&gt; Vec&lt;(Point2d&lt;usize&gt;, V)&gt;
+<a href=#24 id=24 data-nosnippet>24</a><span class="kw">where
+<a href=#25 id=25 data-nosnippet>25</a>    </span>V: Clone,
+<a href=#26 id=26 data-nosnippet>26</a>    P: FnMut(<span class="kw-2">&amp;</span>Point2d&lt;usize&gt;, <span class="kw-2">&amp;</span>V) -&gt; bool,
+<a href=#27 id=27 data-nosnippet>27</a>{
+<a href=#28 id=28 data-nosnippet>28</a>    <span class="kw">let </span><span class="kw-2">mut </span>s = Vec::new();
+<a href=#29 id=29 data-nosnippet>29</a>
+<a href=#30 id=30 data-nosnippet>30</a>    v.iter().enumerate().for_each(|(y, row)| {
+<a href=#31 id=31 data-nosnippet>31</a>        row.iter().enumerate().for_each(|(x, cell)| {
+<a href=#32 id=32 data-nosnippet>32</a>            <span class="kw">let </span>p = Point2d::new(x, y);
+<a href=#33 id=33 data-nosnippet>33</a>            <span class="kw">let </span>c = cell.clone();
+<a href=#34 id=34 data-nosnippet>34</a>            <span class="kw">if </span>pred(<span class="kw-2">&amp;</span>p, <span class="kw-2">&amp;</span>c) {
+<a href=#35 id=35 data-nosnippet>35</a>                s.push((p, c));
+<a href=#36 id=36 data-nosnippet>36</a>            }
+<a href=#37 id=37 data-nosnippet>37</a>        })
+<a href=#38 id=38 data-nosnippet>38</a>    });
+<a href=#39 id=39 data-nosnippet>39</a>
+<a href=#40 id=40 data-nosnippet>40</a>    s
+<a href=#41 id=41 data-nosnippet>41</a>}
+<a href=#42 id=42 data-nosnippet>42</a>
+<a href=#43 id=43 data-nosnippet>43</a><span class="doccomment">/// Converts a sparse 2D grid `s` into a non-sparse `Vec&lt;Vec&lt;V&gt;&gt;` grid, using `empty` wherever `s`
+<a href=#44 id=44 data-nosnippet>44</a>/// doesn't have a value.
+<a href=#45 id=45 data-nosnippet>45</a>/// ```
+<a href=#46 id=46 data-nosnippet>46</a>/// use aoclib_rs::vec::{build_sparse_2d_grid, explode_sparse_2d_grid};
+<a href=#47 id=47 data-nosnippet>47</a>///
+<a href=#48 id=48 data-nosnippet>48</a>/// let v = vec![vec![1, 2, 0], vec![0, 3, 0], vec![3, 4, 5]];
+<a href=#49 id=49 data-nosnippet>49</a>/// let s = build_sparse_2d_grid(&amp;v, |_, v| *v != 0);
+<a href=#50 id=50 data-nosnippet>50</a>/// let v2 = explode_sparse_2d_grid(&amp;s, 0);
+<a href=#51 id=51 data-nosnippet>51</a>/// assert_eq!(v, v2);
+<a href=#52 id=52 data-nosnippet>52</a>/// ```
+<a href=#53 id=53 data-nosnippet>53</a></span><span class="kw">pub fn </span>explode_sparse_2d_grid&lt;V: Clone&gt;(s: <span class="kw-2">&amp;</span>[(Point2d&lt;usize&gt;, V)], empty: V) -&gt; Vec&lt;Vec&lt;V&gt;&gt; {
+<a href=#54 id=54 data-nosnippet>54</a>    <span class="kw">if </span>s.is_empty() {
+<a href=#55 id=55 data-nosnippet>55</a>        <span class="kw">return </span>Vec::new();
+<a href=#56 id=56 data-nosnippet>56</a>    }
+<a href=#57 id=57 data-nosnippet>57</a>
+<a href=#58 id=58 data-nosnippet>58</a>    <span class="kw">let </span>(<span class="kw-2">mut </span>x, <span class="kw-2">mut </span>y) = (OptionMinMax::NONE, OptionMinMax::NONE);
+<a href=#59 id=59 data-nosnippet>59</a>    s.iter().for_each(|(p, <span class="kw">_</span>)| {
+<a href=#60 id=60 data-nosnippet>60</a>        x = x.max(p.x());
+<a href=#61 id=61 data-nosnippet>61</a>        y = y.max(p.y());
+<a href=#62 id=62 data-nosnippet>62</a>    });
+<a href=#63 id=63 data-nosnippet>63</a>
+<a href=#64 id=64 data-nosnippet>64</a>    explode_sparse_2d_grid_to_dimens(s, empty, x.unwrap() + <span class="number">1</span>, y.unwrap() + <span class="number">1</span>)
+<a href=#65 id=65 data-nosnippet>65</a>}
+<a href=#66 id=66 data-nosnippet>66</a>
+<a href=#67 id=67 data-nosnippet>67</a><span class="doccomment">/// Like `explode_sparse_2d_grid()`, but takes in a static size for the resulting `Vec&lt;Vec&lt;V&gt;&gt;`.
+<a href=#68 id=68 data-nosnippet>68</a>/// Prefer using `explode_sparse_2d_grid()` unless you know for sure that `width` and `height` are
+<a href=#69 id=69 data-nosnippet>69</a>/// large enough.
+<a href=#70 id=70 data-nosnippet>70</a></span><span class="kw">pub fn </span>explode_sparse_2d_grid_to_dimens&lt;V: Clone&gt;(
+<a href=#71 id=71 data-nosnippet>71</a>    s: <span class="kw-2">&amp;</span>[(Point2d&lt;usize&gt;, V)],
+<a href=#72 id=72 data-nosnippet>72</a>    empty: V,
+<a href=#73 id=73 data-nosnippet>73</a>    width: usize,
+<a href=#74 id=74 data-nosnippet>74</a>    height: usize,
+<a href=#75 id=75 data-nosnippet>75</a>) -&gt; Vec&lt;Vec&lt;V&gt;&gt; {
+<a href=#76 id=76 data-nosnippet>76</a>    <span class="kw">let </span><span class="kw-2">mut </span>v = <span class="macro">vec!</span>[<span class="macro">vec!</span>[empty; width]; height];
+<a href=#77 id=77 data-nosnippet>77</a>    s.iter().for_each(|(p, val)| v[p.y()][p.x()] = val.clone());
+<a href=#78 id=78 data-nosnippet>78</a>    v
+<a href=#79 id=79 data-nosnippet>79</a>}
+</code></pre></div></section></main></body></html>

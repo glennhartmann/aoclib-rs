@@ -1,0 +1,2 @@
+window.ALL_CRATES = ["anyhow","aoclib_rs","char_enum_derive","derive_more","derive_more_impl","num_bigint","num_integer","num_rational","num_traits","proc_macro2","quote","unicode_ident"];
+//{"start":21,"fragment_lengths":[8,12,19,14,19,13,14,15,13,14,8,16]}

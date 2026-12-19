@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["build_sparse_2d_grid","explode_sparse_2d_grid","explode_sparse_2d_grid_to_dimens"]};
